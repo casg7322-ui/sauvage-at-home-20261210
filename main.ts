@@ -58,6 +58,18 @@ function validate(text: string): void {
   if (Math.abs(ambroxanGrams / total - 0.32) > 1e-9) throw new Error("ambroxan share");
   if (Math.abs(ambroxanGrams / 30 - 0.048) > 1e-9) throw new Error("ambroxan final");
   if (Math.abs(14.40 * 0.10 - ambroxanGrams) > 1e-9) throw new Error("ambroxan 10% equivalent");
+  // Carrier mass balance for the 10%-ambroxan route printed in the
+  // text: the other eight materials weigh 3.06g (4.50 - 1.44), the
+  // 14.40g of 10% ambroxan brings 1.44g neat ambroxan plus 12.96g of
+  // carrier alcohol, and 12.54g more alcohol tops the batch to 30g.
+  // So 3.06 + 14.40 + 12.54 = 30.00, and the total alcohol
+  // (12.96 + 12.54 = 25.50g) matches the neat route exactly — both
+  // printed routes land on the same 15% EDT.
+  const otherGrams = total - ambroxanGrams;
+  if (Math.abs(otherGrams - 3.06) > 1e-9) throw new Error("other concentrate mass");
+  if (Math.abs(otherGrams + 14.40 + 12.54 - 30) > 1e-9) throw new Error("alternative batch mass");
+  if (Math.abs(14.40 * 0.90 + 12.54 - alcoholGrams) > 1e-9) throw new Error("alternative alcohol total");
+  if (!text.includes("+12.54g alcohol")) throw new Error("missing alternative alcohol mass");
   if (!text.includes("25.50g")) throw new Error("missing alcohol mass");
   if (!text.includes("14.40g 10% ambroxan")) throw new Error("missing ambroxan alternative");
 }
